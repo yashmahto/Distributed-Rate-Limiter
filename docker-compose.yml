@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: rate-limiter-redis
+
+    ports:
+      - "6379:6379"
+
+    command: redis-server --requirepass myredispassword
+
+    volumes:
+      - redis_data:/data
+
+    restart: always
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "myredispassword", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - rate-limiter-network
+
+
+volumes:
+  redis_data:
+
+
+networks:
+  rate-limiter-network:
+    driver: bridge
